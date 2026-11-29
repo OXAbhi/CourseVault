@@ -138,6 +138,44 @@ export interface SearchHit {
   tags: string[];
 }
 
+export interface TeacherCourseSummary {
+  id: number;
+  code: string;
+  title: string;
+  studentCount: number;
+  pendingGradingCount: number;
+}
+
+export interface TeacherPendingSubmission {
+  submissionId: number;
+  assignmentId: number;
+  assignmentTitle: string;
+  courseCode: string;
+  studentUsername: string;
+  studentName: string;
+  submittedAt: string;
+}
+
+export interface TeacherUpcomingAssignment {
+  id: number;
+  title: string;
+  courseId: number;
+  courseCode: string;
+  dueAt: string;
+  submissionCount: number;
+  studentCount: number;
+}
+
+export interface TeacherDashboard {
+  courseCount: number;
+  activeStudentCount: number;
+  pendingGradingCount: number;
+  dueThisWeekCount: number;
+  courses: TeacherCourseSummary[];
+  pendingSubmissions: TeacherPendingSubmission[];
+  upcomingAssignments: TeacherUpcomingAssignment[];
+}
+
 export interface ProfileUpdate {
   firstName: string;
   lastName: string;

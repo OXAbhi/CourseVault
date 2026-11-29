@@ -9,6 +9,10 @@ export class BatchApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/api`;
 
+  list(): Observable<Batch[]> {
+    return this.http.get<Batch[]>(`${this.base}/batches`);
+  }
+
   listForCourse(courseId: number): Observable<Batch[]> {
     return this.http.get<Batch[]>(`${this.base}/courses/${courseId}/batches`);
   }

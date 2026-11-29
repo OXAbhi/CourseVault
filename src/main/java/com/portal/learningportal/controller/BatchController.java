@@ -31,6 +31,12 @@ public class BatchController {
         this.enrollmentService = enrollmentService;
     }
 
+    @GetMapping("/api/batches")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<BatchResponse> listAllBatches() {
+        return batchService.listAll();
+    }
+
     @GetMapping("/api/courses/{courseId}/batches")
     public List<BatchResponse> listBatchesForCourse(@PathVariable Long courseId) {
         return batchService.listBatchesForCourse(courseId);

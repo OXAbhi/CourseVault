@@ -1,31 +1,50 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TeacherDashboardApiService } from '../../services/teacher-dashboard-api.service';
+import { TeacherDashboard } from '../../models/portal.models';
+import { formatInstant } from '../../shared/utils/date.util';
 
 @Component({
   selector: 'app-teacher-dashboard',
   standalone: true,
   imports: [RouterLink],
-  template: `
-    <div class="page-head">
-      <div>
-        <p class="page-kicker">Faculty</p>
-        <h1 class="page-title">Teacher dashboard</h1>
-        <p class="page-lead">Upload materials, create assignments, and grade submissions.</p>
-      </div>
-      <a routerLink="/teacher/courses" class="btn btn-primary">My courses</a>
-    </div>
-    <div class="grid-2">
-      <div class="card card-pad">
-        <h2 class="card-title">Course hub</h2>
-        <p class="page-lead">Open a course to upload PDFs or videos and manage assignments.</p>
-        <a routerLink="/teacher/courses" class="btn btn-soft btn-sm" style="margin-top: 12px">Go to courses</a>
-      </div>
-      <div class="card card-pad">
-        <h2 class="card-title">Notifications</h2>
-        <p class="page-lead">Student submissions and portal updates.</p>
-        <a routerLink="/teacher/notifications" class="btn btn-soft btn-sm" style="margin-top: 12px">Open inbox</a>
-      </div>
-    </div>
-  `,
+  templateUrl: './teacher-dashboard.component.html',
 })
-export class TeacherDashboardComponent {}
+export class TeacherDashboardComponent implements OnInit {
+  private readonly dashboardApi = inject(TeacherDashboardApiService);
+
+  dashboard: TeacherDashboard | null = null;
+  error = '';
+  greeting = 'Hello';
+  readonly formatInstant = formatInstant;
+
+  ngOnInit(): void {
+    const hour = new Date().getHours();
+    if (hour < 12) {
+      this.greeting = 'Good morning';
+    } else if (hour < 17) {
+      this.greeting = 'Good afternoon';
+    } else {
+      this.greeting = 'Good evening';
+    }
+
+    this.dashboardApi.get().subscribe({
+      next: (d) => (this.dashboard = d),
+      error: () => (this.error = 'Could not load dashboard stats. Please refresh to try again.'),
+    });
+  }
+
+  /** Human-friendly "in 2 days" / "in 5 hours" label for a due date. */
+  dueIn(iso: string): string {
+    const ms = new Date(iso).getTime() - Date.now();
+    if (ms <= 0) {
+      return 'due now';
+    }
+    const hours = Math.round(ms / 3_600_000);
+    if (hours < 24) {
+      return hours <= 1 ? 'in 1 hour' : `in ${hours} hours`;
+    }
+    const days = Math.round(hours / 24);
+    return days === 1 ? 'in 1 day' : `in ${days} days`;
+  }
+}

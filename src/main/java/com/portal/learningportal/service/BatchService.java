@@ -37,6 +37,15 @@ public class BatchService {
     }
 
     @Transactional(readOnly = true)
+    public List<BatchResponse> listAll() {
+        currentUserService.requireRole(Role.ADMIN);
+        return batchRepository.findAll().stream()
+                .sorted(Comparator.comparing(Batch::getName))
+                .map(BatchResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<BatchResponse> listBatchesForCourse(Long courseId) {
         User user = currentUserService.requireAuthenticatedUser();
         courseAccessService.requireReadableCourse(user, courseId);

@@ -1,0 +1,135 @@
+<div class="page-head">
+  <div>
+    <p class="page-kicker">{{ greeting }}</p>
+    <h1 class="page-title">Teacher dashboard</h1>
+    <p class="page-lead">
+      @if (dashboard) {
+        {{ dashboard.pendingGradingCount }} {{ dashboard.pendingGradingCount === 1 ? 'submission' : 'submissions' }}
+        to grade · {{ dashboard.dueThisWeekCount }} due this week
+      } @else {
+        Upload materials, create assignments, and grade submissions.
+      }
+    </p>
+  </div>
+  <a routerLink="/teacher/courses" class="btn btn-primary">My courses</a>
+</div>
+
+@if (error) {
+  <div class="alert alert-danger" role="alert">{{ error }}</div>
+}
+
+<div class="grid-4" style="margin-bottom: 24px">
+  <div class="card stat">
+    <div class="label">My courses</div>
+    <div class="value">{{ dashboard?.courseCount ?? '-' }}</div>
+    <div class="delta">Assigned to you</div>
+  </div>
+  <div class="card stat">
+    <div class="label">Active students</div>
+    <div class="value">{{ dashboard?.activeStudentCount ?? '-' }}</div>
+    <div class="delta">Across all your batches</div>
+  </div>
+  <div class="card stat">
+    <div class="label">Pending grading</div>
+    <div class="value">{{ dashboard?.pendingGradingCount ?? '-' }}</div>
+    <div class="delta" [class.is-warn]="(dashboard?.pendingGradingCount ?? 0) > 0">
+      {{ (dashboard?.pendingGradingCount ?? 0) > 0 ? 'Needs your review' : 'All caught up' }}
+    </div>
+  </div>
+  <div class="card stat">
+    <div class="label">Due this week</div>
+    <div class="value">{{ dashboard?.dueThisWeekCount ?? '-' }}</div>
+    <div class="delta">Published, next 7 days</div>
+  </div>
+</div>
+
+<div class="split" style="margin-bottom: 24px">
+  <div class="card card-pad">
+    <div class="card-head">
+      <h2 class="card-title">Needs grading</h2>
+      @if ((dashboard?.pendingGradingCount ?? 0) > (dashboard?.pendingSubmissions?.length ?? 0)) {
+        <span class="badge badge-primary">Showing oldest {{ dashboard?.pendingSubmissions?.length }}</span>
+      }
+    </div>
+    @if (!dashboard?.pendingSubmissions?.length) {
+      <p class="page-lead" style="margin-top: 0">Nothing to grade right now 🎉</p>
+    } @else {
+      <div class="list">
+        @for (s of dashboard!.pendingSubmissions; track s.submissionId) {
+          <a class="list-item" [routerLink]="['/teacher/assignments', s.assignmentId, 'grade']">
+            <div class="avatar sm">{{ (s.studentName || s.studentUsername).charAt(0).toUpperCase() }}</div>
+            <div>
+              <div class="title">{{ s.studentName || s.studentUsername }} · {{ s.assignmentTitle }}</div>
+              <div class="sub">{{ s.courseCode }} · submitted {{ formatInstant(s.submittedAt) }}</div>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="card card-pad">
+    <div class="card-head">
+      <h2 class="card-title">Upcoming deadlines</h2>
+    </div>
+    @if (!dashboard?.upcomingAssignments?.length) {
+      <p class="page-lead" style="margin-top: 0">No deadlines in the next 7 days.</p>
+    } @else {
+      <div class="list">
+        @for (a of dashboard!.upcomingAssignments; track a.id) {
+          <a class="list-item" [routerLink]="['/teacher/assignments', a.id, 'grade']">
+            <div class="avatar sm">{{ a.submissionCount }}</div>
+            <div>
+              <div class="title">{{ a.title }}</div>
+              <div class="sub">
+                {{ a.courseCode }} · {{ dueIn(a.dueAt) }} · {{ a.submissionCount }} / {{ a.studentCount }} submitted
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<div class="card-head">
+  <h2 class="card-title">My courses</h2>
+  <a routerLink="/teacher/courses" class="btn btn-ghost btn-sm">View all</a>
+</div>
+@if (dashboard && dashboard.courses.length === 0) {
+  <p class="page-lead">No courses assigned yet.</p>
+} @else {
+  <div class="grid-2" style="margin-bottom: 24px">
+    @for (c of dashboard?.courses ?? []; track c.id) {
+      <a class="card course-card" [routerLink]="['/teacher/courses', c.id]">
+        <span class="course-code">{{ c.code }}</span>
+        <h3>{{ c.title }}</h3>
+        <p class="course-meta">
+          {{ c.studentCount }} {{ c.studentCount === 1 ? 'student' : 'students' }} ·
+          {{ c.pendingGradingCount }} to grade
+        </p>
+        <div class="course-foot">
+          <span>Open course hub</span>
+          @if (c.pendingGradingCount > 0) {
+            <span class="badge badge-primary">{{ c.pendingGradingCount }} pending</span>
+          } @else {
+            <span class="badge badge-primary">Faculty</span>
+          }
+        </div>
+      </a>
+    }
+  </div>
+}
+
+<div class="grid-2">
+  <div class="card card-pad">
+    <h2 class="card-title">Notifications</h2>
+    <p class="page-lead">Student submissions and portal updates.</p>
+    <a routerLink="/teacher/notifications" class="btn btn-soft btn-sm" style="margin-top: 12px">Open inbox</a>
+  </div>
+  <div class="card card-pad">
+    <h2 class="card-title">Course hub</h2>
+    <p class="page-lead">Open a course to upload PDFs or videos and manage assignments.</p>
+    <a routerLink="/teacher/courses" class="btn btn-soft btn-sm" style="margin-top: 12px">Go to courses</a>
+  </div>
+</div>

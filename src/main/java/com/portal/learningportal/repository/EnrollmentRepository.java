@@ -64,4 +64,13 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     List<User> findActiveStudentsByCourseId(
             @Param("courseId") Long courseId,
             @Param("status") EnrollmentStatus status);
+
+    @Query("""
+            SELECT COUNT(DISTINCT e.student.id) FROM Enrollment e
+            JOIN e.batch b
+            WHERE b.course.teacher.id = :teacherId AND e.status = :status
+            """)
+    long countDistinctStudentsByTeacherId(
+            @Param("teacherId") Long teacherId,
+            @Param("status") EnrollmentStatus status);
 }

@@ -1,6 +1,7 @@
 package com.portal.learningportal.repository;
 
 import com.portal.learningportal.entity.Submission;
+import com.portal.learningportal.entity.SubmissionStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -47,4 +48,18 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
     Optional<Submission> findByIdWithDetails(@Param("id") Long id);
 
     List<Submission> findByStudentId(Long studentId);
+
+    @Query("""
+            SELECT s FROM Submission s
+            JOIN FETCH s.student
+            JOIN FETCH s.assignment a
+            JOIN FETCH a.course c
+            WHERE c.teacher.id = :teacherId AND s.status <> :excludedStatus
+            ORDER BY s.submittedAt ASC
+            """)
+    List<Submission> findByTeacherIdAndStatusNot(
+            @Param("teacherId") Long teacherId,
+            @Param("excludedStatus") SubmissionStatus excludedStatus);
+
+    long countByAssignmentId(Long assignmentId);
 }
