@@ -10,10 +10,21 @@
         <p class="page-lead">{{ resource.description }}</p>
       }
     </div>
+    <div class="row" style="gap: 8px; flex-wrap: wrap">
+      @if (resource.resourceType !== 'LECTURE') {
+        <button class="btn btn-soft" type="button" (click)="openDocument()">Open file</button>
+      }
+      @if (canAskNotes()) {
+        <button class="btn btn-primary" type="button" (click)="toggleAskPanel()">
+          {{ askPanelOpen ? 'Close' : 'Ask the Notes' }}
+        </button>
+      }
+    </div>
   </div>
   @if (resource.resourceType === 'LECTURE' && videoUrl) {
     <video class="setu-video" controls [src]="videoUrl"></video>
-  } @else {
-    <button class="btn btn-primary" type="button" (click)="openDocument()">Open file</button>
+  }
+  @if (canAskNotes() && askPanelOpen) {
+    <app-resource-ask-panel [resourceId]="resource.id" [enabled]="true" />
   }
 }

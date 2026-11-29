@@ -28,14 +28,21 @@
       } @else {
         <div class="list">
           @for (r of notesResources(); track r.id) {
-            <a class="list-item" [routerLink]="['/student/resources', r.id]">
-              <div class="file-icon">{{ fileIcon(r) }}</div>
-              <div style="flex: 1">
-                <div class="title">{{ r.title }}</div>
-                <div class="sub">{{ r.resourceType }} · {{ formatInstant(r.createdAt) }}</div>
-              </div>
-              <span class="badge">Open</span>
-            </a>
+            <div class="list-item" style="display: flex; align-items: center; gap: 8px">
+              <a class="list-item" style="flex: 1; text-decoration: none" [routerLink]="['/student/resources', r.id]">
+                <div class="file-icon">{{ fileIcon(r) }}</div>
+                <div style="flex: 1">
+                  <div class="title">{{ r.title }}</div>
+                  <div class="sub">{{ r.resourceType }} · {{ formatInstant(r.createdAt) }}</div>
+                </div>
+                <span class="badge">Open</span>
+              </a>
+              <a
+                class="btn btn-soft btn-sm"
+                [routerLink]="['/student/resources', r.id]"
+                [queryParams]="{ ask: '1' }"
+              >Ask</a>
+            </div>
           }
         </div>
       }

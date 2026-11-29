@@ -1,5 +1,7 @@
 
 DELETE FROM enrollments;
+DELETE FROM note_ask_logs;
+DELETE FROM resource_pdf_pages;
 DELETE FROM quiz_retake_grants;
 DELETE FROM quiz_attempt_answers;
 DELETE FROM quiz_attempts;

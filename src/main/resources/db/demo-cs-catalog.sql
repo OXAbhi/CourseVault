@@ -1,6 +1,8 @@
 -- CS department demo catalog (run after demo-users.sql).
 -- USE learning_portal;
 
+DELETE FROM note_ask_logs;
+DELETE FROM resource_pdf_pages;
 DELETE FROM enrollments;
 DELETE FROM submissions;
 DELETE FROM assignments;

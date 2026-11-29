@@ -34,6 +34,7 @@ public class CourseResourceService {
     private final CloudinaryService cloudinaryService;
     private final UploadFileValidator uploadFileValidator;
     private final NotificationService notificationService;
+    private final ResourcePdfCacheService resourcePdfCacheService;
 
     public CourseResourceService(
             ResourceRepository resourceRepository,
@@ -42,7 +43,8 @@ public class CourseResourceService {
             CourseAccessService courseAccessService,
             CloudinaryService cloudinaryService,
             UploadFileValidator uploadFileValidator,
-            NotificationService notificationService
+            NotificationService notificationService,
+            ResourcePdfCacheService resourcePdfCacheService
     ) {
         this.resourceRepository = resourceRepository;
         this.tagRepository = tagRepository;
@@ -51,6 +53,7 @@ public class CourseResourceService {
         this.cloudinaryService = cloudinaryService;
         this.uploadFileValidator = uploadFileValidator;
         this.notificationService = notificationService;
+        this.resourcePdfCacheService = resourcePdfCacheService;
     }
 
     @Transactional(readOnly = true)
@@ -146,6 +149,7 @@ public class CourseResourceService {
             throw new ForbiddenException("Access denied");
         }
         cloudinaryService.deleteAsset(resource.getPublicId(), resource.getCloudinaryResourceType());
+        resourcePdfCacheService.invalidate(resourceId);
         resourceRepository.delete(resource);
     }
 

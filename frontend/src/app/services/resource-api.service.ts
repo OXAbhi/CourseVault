@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { NoteAskResponse } from '../models/note-ask.models';
 import { ResourceAccess, ResourceItem, ResourceType } from '../models/portal.models';
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +20,10 @@ export class ResourceApiService {
 
   access(id: number): Observable<ResourceAccess> {
     return this.http.get<ResourceAccess>(`${this.base}/resources/${id}/access`);
+  }
+
+  ask(resourceId: number, question: string): Observable<NoteAskResponse> {
+    return this.http.post<NoteAskResponse>(`${this.base}/resources/${resourceId}/ask`, { question });
   }
 
   upload(

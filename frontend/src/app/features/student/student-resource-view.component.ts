@@ -2,10 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ResourceApiService } from '../../services/resource-api.service';
 import { ResourceItem } from '../../models/portal.models';
+import { ResourceAskPanelComponent } from './resource-ask-panel.component';
 
 @Component({
   selector: 'app-student-resource-view',
   standalone: true,
+  imports: [ResourceAskPanelComponent],
   templateUrl: './student-resource-view.component.html',
 })
 export class StudentResourceViewComponent implements OnInit {
@@ -15,9 +17,12 @@ export class StudentResourceViewComponent implements OnInit {
   resource: ResourceItem | null = null;
   videoUrl: string | null = null;
   error: string | null = null;
+  askPanelOpen = false;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
+    const askQuery = this.route.snapshot.queryParamMap.get('ask');
+    this.askPanelOpen = askQuery === '1' || askQuery === 'true';
     this.resourceApi.get(id).subscribe({
       next: (r) => {
         this.resource = r;
@@ -30,6 +35,17 @@ export class StudentResourceViewComponent implements OnInit {
       },
       error: () => (this.error = 'Resource not found or access denied'),
     });
+  }
+
+  canAskNotes(): boolean {
+    if (!this.resource) {
+      return false;
+    }
+    return this.resource.resourceType === 'NOTE' || this.resource.resourceType === 'OTHER';
+  }
+
+  toggleAskPanel(): void {
+    this.askPanelOpen = !this.askPanelOpen;
   }
 
   openDocument(): void {

@@ -66,6 +66,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(NoteAskRateLimitException.class)
+    public ResponseEntity<ErrorResponse> handleNoteAskRateLimit(NoteAskRateLimitException ex) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(InvalidFileException.class)
     public ResponseEntity<ErrorResponse> handleInvalidFile(InvalidFileException ex) {
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ex.getMessage(), null);
