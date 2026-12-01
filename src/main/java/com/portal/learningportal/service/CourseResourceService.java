@@ -1,6 +1,7 @@
 package com.portal.learningportal.service;
 
 import com.portal.learningportal.dto.CloudinaryUploadResult;
+import com.portal.learningportal.dto.LibraryItemResponse;
 import com.portal.learningportal.dto.ResourceAccessResponse;
 import com.portal.learningportal.dto.ResourceResponse;
 import com.portal.learningportal.entity.CloudinaryResourceType;
@@ -133,6 +134,15 @@ public class CourseResourceService {
                 .cloudinaryResourceType(resource.getCloudinaryResourceType())
                 .mimeType(resource.getMimeType())
                 .build();
+    }
+
+    /** Admin library: every uploaded file across all courses and teachers, newest first. */
+    @Transactional(readOnly = true)
+    public List<LibraryItemResponse> listLibrary() {
+        currentUserService.requireRole(Role.ADMIN);
+        return resourceRepository.findAllWithDetails().stream()
+                .map(LibraryItemResponse::from)
+                .toList();
     }
 
     @Transactional

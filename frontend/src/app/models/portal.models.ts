@@ -73,6 +73,44 @@ export interface Enrollment {
   courseCode: string;
 }
 
+export type BulkEnrollmentOutcome =
+  | 'ENROLLED'
+  | 'CREATED'
+  | 'REACTIVATED'
+  | 'ALREADY_ENROLLED'
+  | 'DUPLICATE_IN_FILE'
+  | 'NOT_FOUND'
+  | 'CANNOT_CREATE'
+  | 'NOT_A_STUDENT'
+  | 'INACTIVE_ACCOUNT';
+
+export interface BulkEnrollmentRow {
+  line: number;
+  value: string;
+  studentId: number | null;
+  studentUsername: string | null;
+  outcome: BulkEnrollmentOutcome;
+  message: string;
+  /** Only set for CREATED rows on a real run — shown once. */
+  temporaryPassword: string | null;
+  studentEmail: string | null;
+}
+
+export interface BulkEnrollmentResult {
+  batchId: number;
+  batchName: string;
+  courseCode: string;
+  dryRun: boolean;
+  createMissing: boolean;
+  totalRows: number;
+  enrolledCount: number;
+  createdCount: number;
+  reactivatedCount: number;
+  skippedCount: number;
+  errorCount: number;
+  rows: BulkEnrollmentRow[];
+}
+
 export interface ResourceItem {
   id: number;
   title: string;
@@ -83,6 +121,26 @@ export interface ResourceItem {
   createdAt: string;
   courseId: number;
   courseCode: string;
+  tags: string[];
+}
+
+/** One uploaded file in the admin library (GET /api/admin/library). */
+export interface LibraryItem {
+  id: number;
+  title: string;
+  description: string | null;
+  resourceType: ResourceType;
+  mimeType: string | null;
+  fileSize: number | null;
+  published: boolean;
+  createdAt: string;
+  courseId: number;
+  courseCode: string;
+  courseTitle: string;
+  courseTeacherName: string | null;
+  uploadedById: number;
+  uploadedByUsername: string;
+  uploadedByName: string;
   tags: string[];
 }
 

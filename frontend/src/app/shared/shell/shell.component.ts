@@ -63,6 +63,7 @@ export class ShellComponent implements OnInit {
         { label: 'Courses', path: '/admin/courses' },
         { label: 'Batches', path: '/admin/batches' },
         { label: 'Enrollments', path: '/admin/enrollments' },
+        { label: 'Library', path: '/admin/library' },
         { label: 'AI setup', path: '/admin/ai' },
         { label: 'Profile', path: '/admin/profile' },
       ];

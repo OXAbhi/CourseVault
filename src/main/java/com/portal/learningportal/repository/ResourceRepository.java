@@ -20,6 +20,17 @@ public interface ResourceRepository extends JpaRepository<Resource, Long> {
             """)
     List<Resource> findByCourseIdWithDetails(@Param("courseId") Long courseId);
 
+    /** Every resource across all courses, newest first (admin library). */
+    @Query("""
+            SELECT DISTINCT r FROM Resource r
+            JOIN FETCH r.course c
+            JOIN FETCH c.teacher
+            JOIN FETCH r.uploadedBy
+            LEFT JOIN FETCH r.tags
+            ORDER BY r.createdAt DESC
+            """)
+    List<Resource> findAllWithDetails();
+
     @Query("""
             SELECT r FROM Resource r
             JOIN FETCH r.course

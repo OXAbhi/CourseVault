@@ -29,6 +29,143 @@
   </form>
 </div>
 
+<div class="card card-pad" style="margin-bottom: var(--space-4)">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h2 class="h4" style="margin: 0">Bulk enroll from CSV</h2>
+      <p class="hint" style="margin: 4px 0 0">
+        One username or email per line, or a header row with <code>Name</code>, <code>Username</code> and/or
+        <code>Email</code> columns (other columns are ignored). Preview first — nothing is saved until you confirm.
+      </p>
+    </div>
+    <button class="btn btn-ghost btn-sm" type="button" (click)="downloadTemplate()">Download template</button>
+  </div>
+
+  <div class="grid-2" style="margin-top: var(--space-3)">
+    <div class="field">
+      <label for="bulkBatchId">Batch</label>
+      <select
+        id="bulkBatchId"
+        class="select"
+        (change)="onBulkBatchChange($any($event.target).value)"
+      >
+        @for (b of batches; track b.id) {
+          <option [value]="b.id" [selected]="b.id === bulkBatchId">{{ b.courseCode }} / {{ b.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="bulkFile">CSV file</label>
+      <input
+        #bulkFileInput
+        id="bulkFile"
+        class="input"
+        type="file"
+        accept=".csv,text/csv,.txt"
+        (change)="onBulkFileChange($event)"
+      />
+    </div>
+  </div>
+
+  <label class="d-flex gap-2" style="margin-top: var(--space-3); align-items: center; cursor: pointer">
+    <input
+      type="checkbox"
+      [checked]="bulkCreateMissing"
+      (change)="onBulkCreateMissingChange($any($event.target).checked)"
+    />
+    <span>
+      Create missing student accounts
+      <span class="hint">— rows with an email but no account get a new student login with a temporary password</span>
+    </span>
+  </label>
+
+  <div class="d-flex flex-wrap gap-2" style="margin-top: var(--space-3)">
+    <button
+      class="btn btn-soft"
+      type="button"
+      [disabled]="!bulkFile || !bulkBatchId || bulkBusy"
+      (click)="previewBulk()"
+    >
+      {{ bulkBusy ? 'Working…' : 'Preview' }}
+    </button>
+    @if (canConfirmBulk) {
+      <button class="btn btn-primary" type="button" [disabled]="bulkBusy" (click)="confirmBulk(bulkFileInput)">
+        Enroll {{ actionCount(bulkResult!) }} student(s)
+      </button>
+    }
+  </div>
+
+  @if (bulkError) {
+    <div class="alert alert-danger" style="margin-top: var(--space-3)">{{ bulkError }}</div>
+  }
+
+  @if (bulkResult; as r) {
+    <div
+      class="alert"
+      [class.alert-info]="r.dryRun"
+      [class.alert-success]="!r.dryRun"
+      style="margin-top: var(--space-3)"
+    >
+      @if (r.dryRun) {
+        <strong>Preview for {{ r.courseCode }} / {{ r.batchName }}:</strong>
+        {{ r.enrolledCount }} to enroll,
+        @if (r.createMissing) { {{ r.createdCount }} new accounts to create, }
+        {{ r.reactivatedCount }} to reactivate,
+      } @else {
+        <strong>Done — {{ r.courseCode }} / {{ r.batchName }}:</strong>
+        {{ r.enrolledCount }} enrolled,
+        @if (r.createMissing) { {{ r.createdCount }} new accounts created, }
+        {{ r.reactivatedCount }} reactivated,
+      }
+      {{ r.skippedCount }} skipped, {{ r.errorCount }} with problems ({{ r.totalRows }} rows).
+    </div>
+
+    @if (!r.dryRun && createdCredentials.length > 0) {
+      <div class="alert alert-danger d-flex justify-content-between align-items-start flex-wrap gap-2"
+           style="margin-top: var(--space-2)">
+        <span>
+          <strong>Save these logins now.</strong> {{ createdCredentials.length }} new accounts were created with
+          temporary passwords. They are shown only once — download them and share with the students.
+        </span>
+        <button class="btn btn-primary btn-sm" type="button" (click)="downloadCredentials()">
+          Download credentials CSV
+        </button>
+      </div>
+    }
+
+    <div class="table-wrap" style="margin-top: var(--space-2); max-height: 360px; overflow: auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Line</th>
+            <th>Value in file</th>
+            <th>Student</th>
+            <th>Result</th>
+            <th>Details</th>
+            @if (!r.dryRun && createdCredentials.length > 0) {
+              <th>Temporary password</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of r.rows; track row.line) {
+            <tr>
+              <td>{{ row.line }}</td>
+              <td>{{ row.value }}</td>
+              <td>{{ row.studentUsername ?? '—' }}</td>
+              <td><span [class]="outcomeBadge(row.outcome)">{{ outcomeLabel(row.outcome) }}</span></td>
+              <td class="text-muted">{{ row.message }}</td>
+              @if (!r.dryRun && createdCredentials.length > 0) {
+                <td><code>{{ row.temporaryPassword ?? '' }}</code></td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
 <div class="card" style="overflow: hidden">
   <div class="table-wrap">
     <table class="table">

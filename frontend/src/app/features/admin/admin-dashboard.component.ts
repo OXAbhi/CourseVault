@@ -49,6 +49,7 @@ import { EnrollmentApiService } from '../../services/enrollment-api.service';
       <a routerLink="/admin/courses" class="btn btn-outline-primary">Courses</a>
       <a routerLink="/admin/batches" class="btn btn-outline-primary">Batches</a>
       <a routerLink="/admin/enrollments" class="btn btn-outline-primary">Enrollments</a>
+      <a routerLink="/admin/library" class="btn btn-outline-primary">Library</a>
     </div>
   `,
 })
